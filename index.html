@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud AI Ultra Pro</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* GLOBAL */
+body{
+margin:0;
+font-family: 'Segoe UI';
+background: radial-gradient(circle at top, #081a30, #02070f);
+color:white;
+overflow-x:hidden;
+}
+
+/* NAV */
+nav{
+display:flex;
+justify-content:space-between;
+padding:15px 40px;
+background:rgba(0,0,0,0.4);
+backdrop-filter: blur(10px);
+position:sticky;
+top:0;
+z-index:100;
+}
+
+nav a{
+color:#00e5ff;
+margin:0 10px;
+text-decoration:none;
+}
+
+/* HERO */
+.hero{
+text-align:center;
+padding:100px 20px;
+}
+
+.hero h1{
+font-size:3rem;
+}
+
+.typing{
+color:#00e5ff;
+}
+
+/* GLASS CARD */
+.card{
+background: rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+backdrop-filter: blur(10px);
+border-radius:15px;
+padding:20px;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-10px);
+box-shadow:0 0 20px #00e5ff;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:40px;
+}
+
+/* CALC */
+.calc{
+padding:40px;
+}
+
+input{
+width:100%;
+}
+
+.result{
+font-size:2rem;
+color:#00e5ff;
+}
+
+/* GRAPH */
+canvas{
+max-width:700px;
+margin:auto;
+display:block;
+}
+
+/* PROGRESS BARS */
+.bar{
+height:10px;
+background:#111;
+border-radius:10px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.fill{
+height:100%;
+background:linear-gradient(90deg,#00e5ff,#7fff6a);
+width:0;
+transition:1s;
+}
+
+/* FADE */
+.fade{
+opacity:0;
+transform:translateY(40px);
+transition:1s;
+}
+
+.show{
+opacity:1;
+transform:translateY(0);
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<h2>CloudAI Pro</h2>
+<div>
+<a href="#comp">Components</a>
+<a href="#calc">Calculator</a>
+<a href="#future">Future</a>
+</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero fade">
+<h1>Cloud Cost <span class="typing"></span></h1>
+<p>AI-powered cloud cost optimization & future prediction</p>
+</section>
+
+<!-- COMPONENTS -->
+<section id="comp" class="grid fade">
+
+<div class="card">
+<h3>Storage</h3>
+<p>Cost of storing data</p>
+<div class="bar"><div class="fill" id="b1"></div></div>
+</div>
+
+<div class="card">
+<h3>Compute</h3>
+<p>Server processing cost</p>
+<div class="bar"><div class="fill" id="b2"></div></div>
+</div>
+
+<div class="card">
+<h3>Transfer</h3>
+<p>Data transfer cost</p>
+<div class="bar"><div class="fill" id="b3"></div></div>
+</div>
+
+</section>
+
+<!-- CALCULATOR -->
+<section id="calc" class="calc fade">
+<h2>Smart Calculator</h2>
+
+<label>Storage</label>
+<input type="range" min="1" max="500" value="100" id="s">
+
+<label>VM</label>
+<input type="range" min="1" max="10" value="1" id="v">
+
+<label>Transfer</label>
+<input type="range" min="1" max="200" value="50" id="t">
+
+<h2 class="result" id="total">₹0</h2>
+<p id="ai"></p>
+</section>
+
+<!-- GRAPH -->
+<section class="fade">
+<h2 style="text-align:center">Live Cost Graph</h2>
+<canvas id="chart"></canvas>
+</section>
+
+<!-- FUTURE -->
+<section id="future" class="grid fade">
+<div class="card">
+<h3>Future Scope</h3>
+<p>AI optimization</p>
+<p>Green cloud</p>
+<p>Energy efficient infra</p>
+</div>
+</section>
+
+<script>
+
+// TYPING EFFECT
+let text="Analysis & Prediction";
+let i=0;
+function typing(){
+if(i<text.length){
+document.querySelector(".typing").innerHTML += text.charAt(i);
+i++;
+setTimeout(typing,50);
+}
+}
+typing();
+
+// CHART
+let ctx=document.getElementById("chart");
+let chart=new Chart(ctx,{
+type:"line",
+data:{
+labels:["Storage","Compute","Transfer"],
+datasets:[{
+label:"Cost",
+data:[200,1000,250],
+tension:0.4
+}]
+}
+});
+
+// CALC + AI
+function update(){
+let s=+document.getElementById("s").value;
+let v=+document.getElementById("v").value;
+let t=+document.getElementById("t").value;
+
+let sc=s*2;
+let cc=v*1000;
+let tc=t*5;
+
+let total=sc+cc+tc;
+
+document.getElementById("total").innerText="₹"+total;
+
+// AI prediction
+let future= total*1.2;
+document.getElementById("ai").innerText=
+"AI Prediction (Next Month): ₹"+Math.round(future);
+
+// update chart
+chart.data.datasets[0].data=[sc,cc,tc];
+chart.update();
+
+// bars
+document.getElementById("b1").style.width=(sc/total*100)+"%";
+document.getElementById("b2").style.width=(cc/total*100)+"%";
+document.getElementById("b3").style.width=(tc/total*100)+"%";
+}
+
+document.querySelectorAll("input").forEach(i=>{
+i.addEventListener("input",update)
+});
+
+update();
+
+// SCROLL ANIMATION
+let obs=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+e.target.classList.add("show")
+}
+})
+})
+
+document.querySelectorAll(".fade").forEach(el=>obs.observe(el));
+
+</script>
+
+</body>
+</html>
